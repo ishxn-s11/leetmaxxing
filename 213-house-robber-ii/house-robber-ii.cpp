@@ -1,7 +1,7 @@
 /*
 Optimal Approach 
 
-Memoization
+Space Optimization
 
 At Every House, We've Two Choices:
 Rob The Current House
@@ -14,29 +14,31 @@ Case-2: Include Last House And Exclude The First
 
 Our Answer Will Be: max(case1,case2)
 
-The Same Index Gets Recalculated Repeatedly.
+Our Recurrence Only Needs: dp[i-1] And dp[i-2]
 
-dp[i]=max(dp[i+1],nums[i]+dp[i+2])
-            |              |
-          skip            rob
+Maintain
+prev: Maximum Robbing Upto The Previous House
+prev2: Maximum Robbing Upto The House Before prev
+
+At Each House: curr=max(prev,nums[i]+prev2)
 
 Time Complexity: O(n)
-Space Complexity: O(n)  
+Space Complexity: O(1)  
 */
 
 class Solution {
 public:
 
-    int solve(vector<int>&nums,int i,int end,vector<int>&dp){
+    int solve(vector<int>&nums,int start,int end){
+        int prev=0,prev2=0;
 
-        if(i>end) return 0;
+        for(int i=start;i<=end;i++){
+            int curr=max(prev,nums[i]+prev2);
+            prev2=prev;
+            prev=curr;
+        }
 
-        if(dp[i]!=-1) return dp[i];
-
-        int skip=solve(nums,i+1,end,dp);
-        int take=nums[i]+solve(nums,i+2,end,dp);
-
-        return dp[i]=max(skip,take);
+        return prev;
     }
 
     int rob(vector<int>& nums) {
@@ -44,10 +46,8 @@ public:
 
         if(n==1) return nums[0];
 
-        vector<int>dp(n,-1);
-        int c1=solve(nums,0,n-2,dp);
-        fill(dp.begin(),dp.end(),-1);
-        int c2=solve(nums,1,n-1,dp);
+        int c1=solve(nums,0,n-2);
+        int c2=solve(nums,1,n-1);
 
         return max(c1,c2);
     }
